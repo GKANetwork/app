@@ -1,0 +1,16 @@
+node_modules/
+.git/
+.expo/
+.expo-shared/
+dist/
+build/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+credentials.json

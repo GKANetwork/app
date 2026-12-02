@@ -1,7 +1,21 @@
 {
-  "plugins": [
-    "expo-asset",
-    "expo-secure-store",
-    "expo-status-bar"
-  ]
+  "expo": {
+    "name": "GHA QA",
+    "slug": "ghaapp",
+    "version": "1.0.0",
+    "scheme": "onegha-qa",
+    "orientation": "portrait",
+    "ios": {
+      "bundleIdentifier": "com.onegha.app.qa",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.onegha.app.qa"
+    },
+    "plugins": [
+      "expo-asset",
+      "expo-secure-store",
+      "expo-status-bar"
+    ]
+  }
 }

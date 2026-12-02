@@ -1,0 +1,19 @@
+{
+  "cli": {
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_NO_DOTENV": "1",
+        "EXPO_PUBLIC_GHA_GATEWAY_URL": "https://qa-api.onegha.gtek4u.com"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  }
+}
