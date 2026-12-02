@@ -64,3 +64,9 @@ included, to avoid accidentally publishing a QA-backed build.
 
 References: https://docs.expo.dev/build/internal-distribution/ and
 https://docs.expo.dev/build-reference/apk/
+
+Mobile sign-in now emails the six-digit code instead of logging a simulated SMS.
+Deploy the updated Auth service and ensure notification-service SMTP is configured.
+Existing accounts must enter the email registered with their mobile number. Rebuild
+the QA app for the updated email instructions; already installed builds can still
+use the unchanged request/verify API, but their old instructions may mention logs.

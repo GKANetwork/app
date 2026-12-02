@@ -97,7 +97,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.brandMark}><Text style={styles.brandMarkText}>GHA</Text></View>
         <Text style={styles.title}>Welcome to GHA</Text>
-        <Text style={styles.subtitle}>Enter your details to continue. We’ll send a verification code to your mobile.</Text>
+        <Text style={styles.subtitle}>Enter your details to continue. We’ll send a verification code to your email.</Text>
 
         {!otpRequested ? (
           <>
@@ -155,7 +155,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                 returnKeyType="done"
               />
             </View>
-            <Text style={styles.hint}>The selected country’s calling code is added automatically. The verification code is sent to your mobile; your email is saved with your profile.</Text>
+            <Text style={styles.hint}>The selected country’s calling code is added automatically. The verification code is sent to your email. For an existing account, use the email registered with this mobile number.</Text>
 
             <TouchableOpacity disabled={busy} onPress={requestOtp} style={[styles.primaryButton, busy && styles.disabledButton]}>
               {busy ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.primaryButtonText}>Send verification code</Text>}
@@ -163,7 +163,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
           </>
         ) : (
           <>
-            <Text style={styles.otpPrompt}>Enter the 6-digit code shown in the notification-service logs for {requestedMobile}.</Text>
+            <Text style={styles.otpPrompt}>Enter the 6-digit code sent to {email.trim().toLowerCase()}.</Text>
             <TextInput
               value={otp}
               onChangeText={(value) => setOtp(value.replace(/\D/g, '').slice(0, 6))}
