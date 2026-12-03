@@ -1,3 +1,4 @@
+import FeedbackScreen from './src/FeedbackScreen';
 import React, { useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import {
@@ -48,7 +49,7 @@ const learnWorldsRegistrationUrl = process.env.EXPO_PUBLIC_LEARNWORLDS_REGISTRAT
 export default function App() {
   const [sessionReady, setSessionReady] = useState(false);
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
-  const [activeScreen, setActiveScreen] = useState<'landing' | 'profile' | 'registrations'>('landing');
+  const [activeScreen, setActiveScreen] = useState<'landing' | 'profile' | 'registrations' | 'feedback'>('landing');
   const [ssoLoading, setSsoLoading] = useState(false);
   const [selectedVertical, setSelectedVertical] = useState<LandingCategory | null>(null);
   const [selectedLandingTitle, setSelectedLandingTitle] = useState('');
@@ -221,6 +222,8 @@ export default function App() {
 
   if (!user) return <LoginScreen onAuthenticated={saveSession} />;
 
+  if (activeScreen === 'feedback') return <FeedbackScreen onBack={() => setActiveScreen('profile')} />;
+
   if (activeScreen === 'registrations') {
     return (
       <SafeAreaView style={styles.container}>
@@ -321,6 +324,9 @@ export default function App() {
             <Text style={styles.registerEntryArrow}>›</Text>
           </TouchableOpacity>
 
+          <TouchableOpacity onPress={() => setActiveScreen('feedback')} style={styles.registerEntry} accessibilityRole="button" accessibilityLabel="View available feedback forms">
+            <View style={styles.registerEntryCopy}><Text style={styles.registerEntryTitle}>Feedback</Text><Text style={styles.registerEntryDescription}>Share feedback about your events and the app</Text></View>
+          </TouchableOpacity>
           <Text style={styles.profileSectionTitle}>Your GHA access</Text>
           <View style={styles.futureCard}>
             <View style={styles.futureIcon}><Text style={styles.futureIconText}>▦</Text></View>

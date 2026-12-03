@@ -70,3 +70,9 @@ Deploy the updated Auth service and ensure notification-service SMTP is configur
 Existing accounts must enter the email registered with their mobile number. Rebuild
 the QA app for the updated email instructions; already installed builds can still
 use the unchanged request/verify API, but their old instructions may mention logs.
+
+Feedback is available under Profile → Feedback. Published general app forms are
+available to signed-in users; event forms are restricted to matching registrations.
+Each form accepts one response per user. Deploy the form APIs in Admin service,
+registration eligibility endpoint in Order service and gateway protection before
+shipping the rebuilt app.
