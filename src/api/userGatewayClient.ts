@@ -18,6 +18,11 @@ interface AuthResponse {
   user: AuthenticatedUser;
 }
 
+/** Carries HTTP status so callers distinguish an expired session from a temporary outage. */
+export class UserGatewayError extends Error {
+  constructor(message: string, public readonly status: number) { super(message); this.name = 'UserGatewayError'; }
+}
+
 export class UserGatewayClient {
   constructor(private readonly gatewayBaseUrl = getGatewayBaseUrl()) {}
 
@@ -80,7 +85,7 @@ export class UserGatewayClient {
       } catch {
         // Keep the HTTP status message when the server did not return JSON.
       }
-      throw new Error(message);
+      throw new UserGatewayError(message, response.status);
     }
     if (response.status === 204) return undefined as T;
     return response.json() as Promise<T>;

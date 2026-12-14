@@ -12,12 +12,15 @@ import {
   StyleSheet,
   Linking,
   Alert,
+  BackHandler,
 } from 'react-native';
 import LoginScreen from './src/auth/LoginScreen';
 import { LearnWorldsSsoAdapter } from './src/api/learnWorldsSsoClient';
 import { GhaSpringCloudGatewayAdapter } from './src/api/eventGatewayClient';
 import type { LandingCategory, MobileLandingSection } from './src/api/eventGatewayClient';
-import { userGatewayClient } from './src/api/userGatewayClient';
+import { backNavigation } from './src/navigation/backNavigation';
+import type { AppScreen } from './src/navigation/backNavigation';
+import { UserGatewayError, userGatewayClient } from './src/api/userGatewayClient';
 import type { AuthenticatedUser } from './src/api/userGatewayClient';
 
 const landingLinks = [
@@ -48,8 +51,10 @@ const learnWorldsRegistrationUrl = process.env.EXPO_PUBLIC_LEARNWORLDS_REGISTRAT
 
 export default function App() {
   const [sessionReady, setSessionReady] = useState(false);
+  const [sessionError, setSessionError] = useState('');
+  const [sessionRetry, setSessionRetry] = useState(0);
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
-  const [activeScreen, setActiveScreen] = useState<'landing' | 'profile' | 'registrations' | 'feedback'>('landing');
+  const [activeScreen, setActiveScreen] = useState<AppScreen>('landing');
   const [ssoLoading, setSsoLoading] = useState(false);
   const [selectedVertical, setSelectedVertical] = useState<LandingCategory | null>(null);
   const [selectedLandingTitle, setSelectedLandingTitle] = useState('');
@@ -62,6 +67,8 @@ export default function App() {
   useEffect(() => {
     let active = true;
     const restoreSession = async () => {
+      setSessionReady(false);
+      setSessionError('');
       try {
         const token = await SecureStore.getItemAsync('gha.session.token');
         if (!token) return;
@@ -69,14 +76,19 @@ export default function App() {
         if (active) setUser(restoredUser);
       } catch (error) {
         console.error('[GHA-MOBILE] Session restore failed:', error);
-        await SecureStore.deleteItemAsync('gha.session.token');
+        if (!active) return;
+        if (error instanceof UserGatewayError && error.status === 401) {
+          await SecureStore.deleteItemAsync('gha.session.token');
+        } else {
+          setSessionError('We could not restore your session. Check your connection and retry.');
+        }
       } finally {
         if (active) setSessionReady(true);
       }
     };
     restoreSession();
     return () => { active = false; };
-  }, []);
+  }, [sessionRetry]);
 
   useEffect(() => {
     if (!user) {
@@ -123,13 +135,33 @@ export default function App() {
     setSelectedLandingTitle('');
   };
 
+  useEffect(() => {
+    if (!user) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      // Feedback handles its own form/list Back behavior in the child screen.
+      if (activeScreen === 'feedback') return false;
+      const next = backNavigation({screen: activeScreen, hasVertical: selectedVertical !== null});
+      if (!next) return false;
+      setActiveScreen(next.screen);
+      if (!next.hasVertical) returnToLanding();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [user?.id, activeScreen, selectedVertical]);
+
   const saveSession = async (authenticatedUser: AuthenticatedUser, token: string) => {
     await SecureStore.setItemAsync('gha.session.token', token);
+    setSessionError('');
+    setActiveScreen('landing');
+    returnToLanding();
     setUser(authenticatedUser);
   };
 
   const logout = async () => {
     await SecureStore.deleteItemAsync('gha.session.token');
+    setSessionError('');
+    setActiveScreen('landing');
+    returnToLanding();
     setUser(null);
   };
 
@@ -218,6 +250,19 @@ export default function App() {
         <View style={styles.centerBox}><ActivityIndicator size="large" color="#0f172a" /></View>
       </SafeAreaView>
     );
+  }
+
+  if (!user && sessionError) {
+    return <SafeAreaView style={styles.container}><View style={styles.centerBox}>
+      <Text style={styles.emptyTitle}>Could not reconnect</Text>
+      <Text style={styles.emptyDescription}>{sessionError}</Text>
+      <TouchableOpacity style={styles.retryButton} accessibilityRole="button" onPress={() => setSessionRetry(value => value + 1)}>
+        <Text style={styles.retryButtonText}>Retry</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.retryButton} accessibilityRole="button" onPress={logout}>
+        <Text style={styles.retryButtonText}>Sign in again</Text>
+      </TouchableOpacity>
+    </View></SafeAreaView>;
   }
 
   if (!user) return <LoginScreen onAuthenticated={saveSession} />;

@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {SafeAreaView,ScrollView,View,Text,TextInput,TouchableOpacity,ActivityIndicator,StyleSheet} from 'react-native';
+import {SafeAreaView,ScrollView,View,Text,TextInput,TouchableOpacity,ActivityIndicator,StyleSheet,BackHandler} from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import {getGatewayBaseUrl} from './api/gatewayConfig';
 type Question={id:string;label:string;type:'TEXT'|'RATING'|'SINGLE_CHOICE'|'MULTIPLE_CHOICE';required:boolean;options:string[]};
@@ -16,6 +16,7 @@ export default function FeedbackScreen({onBack}:{onBack:()=>void}){
  const [forms,setForms]=useState<Form[]>([]),[form,setForm]=useState<Form|null>(null),[answers,setAnswers]=useState<Record<string,string[]>>({});
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[success,setSuccess]=useState(''),[refresh,setRefresh]=useState(0);
  useEffect(()=>{let active=true;setLoading(true);setError('');api<Form[]>().then(data=>{if(active)setForms(data);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[refresh]);
+ useEffect(()=>{const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{if(!busy){if(form){setForm(null);setError('');}else onBack();}return true;});return()=>subscription.remove();},[form,busy,onBack]);
  const open=async(id:string)=>{setBusy(true);setError('');setSuccess('');try{setForm(await api<Form>('/'+id));setAnswers({});}catch(e){setError((e as Error).message);}finally{setBusy(false);}};
  const choose=(q:Question,value:string)=>setAnswers(old=>({...old,[q.id]:q.type==='MULTIPLE_CHOICE'?(old[q.id]||[]).includes(value)?old[q.id].filter(v=>v!==value):[...(old[q.id]||[]),value]:[value]}));
  const submit=async()=>{if(!form)return;setError('');for(const q of form.questions)if(q.required&&!(answers[q.id]||[]).some(v=>v.trim())){setError('Please answer: '+q.label);return;}
