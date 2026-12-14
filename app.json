@@ -10,12 +10,19 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.onegha.app.qa"
+      "package": "com.onegha.app.qa",
+      "googleServicesFile": "./google-services.json"
     },
     "plugins": [
       "expo-asset",
       "expo-secure-store",
-      "expo-status-bar"
-    ]
+      "expo-status-bar",
+      "expo-notifications"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d073520d-5b6e-4048-b687-ff4b6d5d0418"
+      }
+    }
   }
 }

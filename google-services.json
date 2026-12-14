@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "477512865390",
+    "project_id": "onegha-d12f7",
+    "storage_bucket": "onegha-d12f7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:477512865390:android:5cd794c5b804914be3787f",
+        "android_client_info": {
+          "package_name": "com.onegha.app.qa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBTwvbQsI20Z3SmYh0q7yyWGCnTXXbcHnU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

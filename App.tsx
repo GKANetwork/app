@@ -1,3 +1,4 @@
+import PushSettings, {unregisterPush} from './src/notifications/PushSettings';
 import FeedbackScreen from './src/FeedbackScreen';
 import React, { useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
@@ -158,6 +159,7 @@ export default function App() {
   };
 
   const logout = async () => {
+    try { await unregisterPush(); } catch { Alert.alert('Could not sign out', 'Check your connection and retry so notifications can be detached from this device.'); return; }
     await SecureStore.deleteItemAsync('gha.session.token');
     setSessionError('');
     setActiveScreen('landing');
@@ -346,6 +348,7 @@ export default function App() {
             <Text style={styles.profileSubheading}>GHA Member</Text>
           </View>
 
+          <PushSettings />
           <Text style={styles.profileSectionTitle}>Personal details</Text>
           <View style={styles.detailsCard}>
             <ProfileDetail label="Email" value={user.email || '—'} />
