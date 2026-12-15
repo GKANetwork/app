@@ -9,7 +9,8 @@
       "autoIncrement": true,
       "env": {
         "EXPO_NO_DOTENV": "1",
-        "EXPO_PUBLIC_GHA_GATEWAY_URL": "https://qa-api.onegha.gtek4u.com"
+        "EXPO_PUBLIC_GHA_GATEWAY_URL": "https://qa-api.onegha.gtek4u.com",
+        "APP_VARIANT": "qa"
       },
       "android": {
         "buildType": "apk"
@@ -21,7 +22,8 @@
       "autoIncrement": true,
       "env": {
         "EXPO_NO_DOTENV": "1",
-        "EXPO_PUBLIC_GHA_GATEWAY_URL": "https://api.onegha.gtek4u.com"
+        "EXPO_PUBLIC_GHA_GATEWAY_URL": "https://api.onegha.gtek4u.com",
+        "APP_VARIANT": "production"
       },
       "android": {
         "buildType": "app-bundle"
