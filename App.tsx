@@ -486,7 +486,7 @@ export default function App() {
               <ActivityIndicator size="large" color="#0f172a" />
             ) : sectionsError ? (
               <View style={styles.emptyState}>
-                <Text style={styles.emptyDescription}>Could not load landing content.</Text>
+                <Text accessibilityRole="alert" style={styles.emptyDescription}>{sectionsError}</Text>
                 <TouchableOpacity style={styles.retryButton} onPress={() => setSectionsRetry((value) => value + 1)} accessibilityRole="button" accessibilityLabel="Retry loading landing content">
                   <Text style={styles.retryButtonText}>Retry</Text>
                 </TouchableOpacity>
@@ -507,8 +507,8 @@ export default function App() {
             </View>
           ) : sectionsError ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>Updates coming soon</Text>
-              <Text style={styles.emptyDescription}>Do we visit shortly for new updates</Text>
+              <Text style={styles.emptyTitle}>Could not load content</Text>
+              <Text accessibilityRole="alert" style={styles.emptyDescription}>{sectionsError}</Text>
               <TouchableOpacity style={styles.retryButton} onPress={() => setSectionsRetry((value) => value + 1)}>
                 <Text style={styles.retryButtonText}>Retry</Text>
               </TouchableOpacity>

@@ -1,3 +1,4 @@
+import {responseErrorMessage} from '../apiErrors';
 import { getGatewayBaseUrl } from './gatewayConfig';
 
 export type LandingCategory = 'CME' | 'GSI' | 'AHS' | 'Conference' | 'GHASTEP' | 'GMEDKONNECT' | 'LANDING_CONTENT';
@@ -55,7 +56,7 @@ export class GhaSpringCloudGatewayAdapter implements MobileEventGatewayPort {
     );
 
     if (!response.ok) {
-      throw new Error(`Gateway error (${response.status}): Failed to load published landing sections`);
+      throw new Error(await responseErrorMessage(response, 'Could not load published content. Please retry.'));
     }
 
     const data: MobileLandingSection[] = await response.json();

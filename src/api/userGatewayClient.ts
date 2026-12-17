@@ -1,3 +1,4 @@
+import {responseErrorMessage} from '../apiErrors';
 import { getGatewayBaseUrl } from './gatewayConfig';
 
 export interface AuthenticatedUser {
@@ -78,13 +79,7 @@ export class UserGatewayClient {
       clearTimeout(timeout);
     }
     if (!response.ok) {
-      let message = `Request failed (${response.status})`;
-      try {
-        const body = await response.json();
-        message = body.message || body.detail || body.title || message;
-      } catch {
-        // Keep the HTTP status message when the server did not return JSON.
-      }
+      const message = await responseErrorMessage(response);
       throw new UserGatewayError(message, response.status);
     }
     if (response.status === 204) return undefined as T;

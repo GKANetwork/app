@@ -1,3 +1,4 @@
+import {apiErrorMessage} from '../apiErrors';
 import { getGatewayBaseUrl } from './gatewayConfig';
 
 export interface LearningPlatformSsoPort {
@@ -25,7 +26,7 @@ export class LearnWorldsSsoAdapter implements LearningPlatformSsoPort {
 
     const body = await response.json().catch(() => ({})) as { url?: string; message?: string; detail?: string };
     if (!response.ok) {
-      throw new Error(body.message || body.detail || `Gateway error (${response.status}) creating LearnWorlds SSO login`);
+      throw new Error(apiErrorMessage(body,response.status));
     }
     if (!body.url) throw new Error('Integration service returned no LearnWorlds sign-in URL');
 

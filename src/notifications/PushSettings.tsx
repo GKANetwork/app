@@ -1,3 +1,4 @@
+import {responseErrorMessage} from '../apiErrors';
 import React, {useEffect,useState} from 'react';
 import {View,Text,Button,Platform,Linking} from 'react-native';
 import * as Notifications from 'expo-notifications';
@@ -11,7 +12,7 @@ async function subscription(method:'PUT'|'DELETE',token:string){
  const session=await SecureStore.getItemAsync('gha.session.token');
  if(!session)throw new Error('Please sign in again.');
  const response=await fetch(getGatewayBaseUrl()+'/api/v1/users/me/push-devices',{method,headers:{Authorization:`Bearer ${session}`,'Content-Type':'application/json'},body:JSON.stringify({token,platform:Platform.OS}),signal:AbortSignal.timeout(15000)});
- if(!response.ok)throw new Error('Could not save notification settings. Please retry.');
+ if(!response.ok)throw new Error(await responseErrorMessage(response, 'Could not save notification settings. Please retry.'));
 }
 /** Detach before clearing the login session so this installation no longer belongs to the user. */
 export async function unregisterPush(){const token=await SecureStore.getItemAsync(tokenKey);if(token){await subscription('DELETE',token);await SecureStore.deleteItemAsync(tokenKey);}}

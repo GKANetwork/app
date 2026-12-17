@@ -1,3 +1,4 @@
+import {apiErrorMessage} from './apiErrors';
 import React,{useEffect,useState} from 'react';
 import {SafeAreaView,ScrollView,View,Text,TextInput,TouchableOpacity,ActivityIndicator,StyleSheet,BackHandler} from 'react-native';
 import * as SecureStore from 'expo-secure-store';
@@ -9,7 +10,7 @@ async function api<T>(path='',body?:unknown):Promise<T>{
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
  try {
   const response=await fetch(getGatewayBaseUrl()+'/api/v1/events/attendee-feedback'+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});
-  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||data.detail||'Unable to load feedback. Please retry.');return data;
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(apiErrorMessage(data,response.status));return data;
  } finally {clearTimeout(timer);}
 }
 export default function FeedbackScreen({onBack}:{onBack:()=>void}){
