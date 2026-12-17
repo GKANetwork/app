@@ -1,6 +1,7 @@
+import StartupScreens from './src/StartupScreens';
 import PushSettings, {unregisterPush} from './src/notifications/PushSettings';
 import FeedbackScreen from './src/FeedbackScreen';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import {
   SafeAreaView,
@@ -53,6 +54,8 @@ const learnWorldsRegistrationUrl = process.env.EXPO_PUBLIC_LEARNWORLDS_REGISTRAT
 export default function App() {
   const [sessionReady, setSessionReady] = useState(false);
   const [sessionError, setSessionError] = useState('');
+  const [startupComplete, setStartupComplete] = useState(false);
+  const finishStartup = useCallback(() => setStartupComplete(true), []);
   const [sessionRetry, setSessionRetry] = useState(0);
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
   const [activeScreen, setActiveScreen] = useState<AppScreen>('landing');
@@ -245,6 +248,8 @@ export default function App() {
               </View>
             );
           });
+
+  if (!startupComplete) return <StartupScreens onComplete={finishStartup} />;
 
   if (!sessionReady) {
     return (
